@@ -1,25 +1,39 @@
 /**
- * Utilitários de formatação e contacto do Restaurante Caseirinho
+ * Utilitários de formatação, categorias e identidade do AST'LABRASA DO GRILL
  */
 
 export const RESTAURANT_INFO = {
-  name: 'Restaurante Caseirinho',
-  shortName: 'Caseirinho',
-  location: 'Lubango - Centro-Comercial Millennium',
-  hours: 'Aberto das 08h - 22h',
-  phoneDisplay: '+244 940 901 354',
-  whatsappNumber: '244940901354',
-  socialHandle: '@RestauranteCaseirinho',
+  name: "AST'LABRASA",
+  fullName: "AST'LABRASA DO GRILL",
+  shortName: "AST'LABRASA",
+  subtitle: 'DO GRILL',
+  tagline: 'Grelhados na Brasa • Petiscos • Pizzas • Bar',
+  location: 'Reservas & Atendimento Presencial',
+  hours: 'Faça a sua Reserva: 922-871-100',
+  phoneDisplay: '+244 922 871 100',
+  reservationNumber: '922-871-100',
+  whatsappNumber: '244922871100',
+  socialHandle: '@AstLabrasaDoGrill',
+  logoDark: '/images/logo-astlabrasa-dark.png',
+  logoLight: '/images/logo-astlabrasa-light.png',
+  logoIcon: '/images/logo-astlabrasa-icon.png',
 };
 
 export const MENU_CATEGORIES = [
-  'Pratos Principais',
-  'Pequeno Almoço',
-  'Café & Chás',
-  'Sumos Naturais',
-  'Aperitivos',
-  'Sobremesas',
-  'Bebidas',
+  'Carnes de Vaca',
+  'Carnes Suínas',
+  'Aves',
+  'Mariscos & Peixes',
+  'Pizzas',
+  'Petiscos',
+  'Entradas',
+  'Pequeno-Almoço & Lanches',
+  'Chá & Café',
+  'Finos',
+  'Cervejas & Cidras',
+  'Bebidas em Lata',
+  'Whiskys & Espirituosas',
+  'Vinhos & Espumantes',
 ];
 
 /**
@@ -38,13 +52,13 @@ export function formatKwanza(value) {
 }
 
 /**
- * Gera um link de WhatsApp pré-preenchido para encomendas
+ * Gera um link de WhatsApp pré-preenchido para reservas ou encomendas
  */
 export function getWhatsAppUrl(itemName = null, itemPrice = null) {
   const base = `https://wa.me/${RESTAURANT_INFO.whatsappNumber}`;
   const message = itemName
-    ? `Olá Restaurante Caseirinho! Gostaria de encomendar: ${itemName} (${formatKwanza(itemPrice)}).`
-    : 'Olá Restaurante Caseirinho! Gostaria de fazer uma encomenda a partir do Menu Digital.';
+    ? `Olá AST'LABRASA DO GRILL! Gostaria de pedir: ${itemName} (${formatKwanza(itemPrice)}).`
+    : "Olá AST'LABRASA DO GRILL! Gostaria de fazer uma reserva a partir do Menu Digital.";
 
   return `${base}?text=${encodeURIComponent(message)}`;
 }

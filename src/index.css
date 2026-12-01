@@ -67,6 +67,11 @@
     0 -12px 30px rgba(0, 0, 0, 0.65);
 }
 
+.bg-chalkboard {
+  background-color: #141816;
+  background-image: radial-gradient(ellipse at 50% 0%, rgba(217, 119, 6, 0.08), transparent 55%);
+}
+
 /* Scrollbar limpa */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
@@ -75,4 +80,27 @@
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+/* Estilos dedicados para impressão em lote de QR Codes */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #141816 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-qr-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 16px !important;
+  }
+
+  .print-qr-card {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
 }

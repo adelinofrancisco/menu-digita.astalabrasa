@@ -56,6 +56,15 @@ export default function AdminItemModal({
     }
   }, [isOpen, editingItem]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape' && !saving) onClose?.();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, saving, onClose]);
+
   if (!isOpen) return null;
 
   const handleSubmit = async (e) => {
@@ -96,6 +105,9 @@ export default function AdminItemModal({
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+      onClick={(e) => {
+        if (e.target === e.currentTarget && !saving) onClose?.();
+      }}
       role="dialog"
       aria-modal="true"
       aria-labelledby="admin-item-modal-title"

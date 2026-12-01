@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Coffee, CupSoda, Flame, UtensilsCrossed } from 'lucide-react';
+import { Coffee, CupSoda, Flame, Minus, Plus, UtensilsCrossed } from 'lucide-react';
 import { formatKwanza } from '../lib/formatters';
 import GreenLeaf from './GreenLeaf';
 
@@ -10,7 +10,14 @@ function getCategoryFallbackIcon(categoria) {
   return UtensilsCrossed;
 }
 
-export default function MenuItemCard({ item, align = 'left' }) {
+export default function MenuItemCard({
+  item,
+  align = 'left',
+  canOrder = false,
+  cartQty = 0,
+  onAdd,
+  onDecrease,
+}) {
   const [imgError, setImgError] = useState(false);
   const FallbackIcon = getCategoryFallbackIcon(item.categoria);
   const showImage = Boolean(item.imagem_url) && !imgError;
@@ -73,15 +80,49 @@ export default function MenuItemCard({ item, align = 'left' }) {
         </p>
       )}
 
-      {/* Preço de cada produto: badge suave em tom caramelo quente, sofisticado e legível */}
+      {/* Preço + Botão de adicionar ao pedido (quando acedido via QR Code da mesa) */}
       <div
-        className={`mt-2.5 flex items-center ${
+        className={`mt-2.5 flex flex-wrap items-center gap-2 ${
           isPlateOnLeft ? 'justify-start' : 'justify-end'
         }`}
       >
         <span className="inline-flex items-center rounded-full border border-amber-600/35 bg-[#25150d] px-3 py-1 font-sans text-xs font-black tracking-tight text-amber-300 shadow-sm sm:text-sm">
           {formatKwanza(item.preco)}
         </span>
+
+        {canOrder &&
+          (cartQty > 0 ? (
+            <div className="inline-flex items-center rounded-full border border-amber-500/60 bg-amber-500/15 shadow-sm">
+              <button
+                type="button"
+                onClick={() => onDecrease?.(item)}
+                aria-label={`Remover uma unidade de ${item.nome}`}
+                className="rounded-l-full p-1.5 text-amber-200 transition hover:bg-amber-500/25 hover:text-white"
+              >
+                <Minus className="h-3.5 w-3.5" />
+              </button>
+              <span className="min-w-[1.5rem] text-center text-xs font-black text-white">
+                {cartQty}
+              </span>
+              <button
+                type="button"
+                onClick={() => onAdd?.(item)}
+                aria-label={`Adicionar mais uma unidade de ${item.nome}`}
+                className="rounded-r-full p-1.5 text-amber-200 transition hover:bg-amber-500/25 hover:text-white"
+              >
+                <Plus className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => onAdd?.(item)}
+              className="inline-flex items-center gap-1 rounded-full bg-amber-500 px-3 py-1 text-xs font-extrabold text-stone-950 shadow-sm transition hover:bg-amber-400 active:scale-95"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              <span>Pedir</span>
+            </button>
+          ))}
       </div>
     </div>
   );

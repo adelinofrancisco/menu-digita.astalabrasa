@@ -1,19 +1,19 @@
-# Menu Digital — Restaurante Caseirinho
+# Menu Digital — AST'LABRASA DO GRILL
 
-Aplicação web **Mobile-First** de Menu Digital acessível via QR Code com Painel Administrativo protegido, desenvolvida em **React (Vite)**, **Tailwind CSS** e **Supabase** para o **Restaurante Caseirinho** (Lubango - Centro-Comercial Millennium).
+Aplicação web **Mobile-First** de Menu Digital acessível via QR Code por mesa, com gestão de pedidos em tempo real e Painel Administrativo protegido, desenvolvida em **React (Vite)**, **Tailwind CSS** e **Supabase** para o **AST'LABRASA DO GRILL** (Reservas: **922-871-100**).
 
 ## Funcionalidades Principais
 
-- **Menu Público (`/`)**:
+- **Menu Público (`/`) e Modo Mesa (`/?mesa=5` ou `/mesa/5`)**:
   - Destaque automático para o **Prato do Dia** (ocultado automaticamente quando nenhum prato está ativo).
   - Filtros rápidos por categoria (*Pratos Principais*, *Pequeno Almoço*, *Café & Chás*, *Sumos Naturais*, *Aperitivos*, *Sobremesas* e *Bebidas*) e barra de pesquisa em tempo real.
-  - Preços formatados em Kwanzas (`1.500,00 KZ`) e botão direto de encomenda via **WhatsApp (`+244 940 901 354`)**.
+  - Preços formatados em Kwanzas (`1.500,00 KZ`).
+  - **Pedido Digital por Mesa via QR Code**: carrinho com observações por prato, nome opcional, envio validado no servidor (PostgreSQL RPC), acompanhamento do estado do pedido em tempo real, **cancelamento pelo cliente enquanto pendente**, resumo da conta acumulada e botões **Chamar Empregado** / **Pedir a Conta**.
 - **Painel Administrativo (`/admin` e `/login`)**:
   - Autenticação protegida com **Supabase Auth**.
-  - **Toggle exclusivo de Prato do Dia**: ativar um prato desativa automaticamente o anterior.
-  - **Controlo rápido de stock**: marque itens como *Disponível* ou *Esgotado* com um clique sem os apagar.
-  - **CRUD completo**: adicionar, editar e excluir itens (com galeria de fotos locais integrada).
-  - **Gerador de QR Code para impressão**: descarregue o cartão em PNG pronto a imprimir para as mesas.
+  - **Pedidos ao Vivo (Realtime)**: notificações instantâneas com alerta sonoro e desktop, gestão completa do fluxo (*Pendente → Confirmado → Em preparação → Pronto → Entregue / Cancelado*), chamados de mesa e fecho de conta por mesa.
+  - **Gestão de Mesas & QR Codes**: criação individual ou em lote de mesas, estado ativo/inativo, consumo em aberto por mesa, exportação de cartão PNG por mesa e impressão em lote.
+  - **Gestão do Cardápio**: toggle exclusivo de Prato do Dia, controlo rápido de stock e CRUD completo com galeria de fotos locais.
 
 ---
 
@@ -24,14 +24,16 @@ npm install
 npm run dev
 ```
 
-> **Modo Demonstração:** Se ainda não configurou o ficheiro `.env`, a aplicação arranca automaticamente com o cardápio completo do Restaurante Caseirinho guardado em `localStorage`, permitindo testar o menu público e o painel `/admin` de imediato.
+> **Modo Demonstração:** Se ainda não configurou o ficheiro `.env`, a aplicação arranca automaticamente com o cardápio e 12 mesas de demonstração guardados em `localStorage`, permitindo testar pedidos em tempo real entre dois separadores (ex.: `/?mesa=1` e `/admin`).
 
 ---
 
 ## 2. Configurar o Supabase
 
 1. Crie um projeto gratuito em [supabase.com](https://supabase.com).
-2. No menu **SQL Editor**, abra e execute todo o conteúdo do ficheiro `supabase/schema.sql` (cria a tabela `menu_items`, ativa o RLS com leitura pública e escrita autenticada, e insere o cardápio inicial).
+2. No menu **SQL Editor**, execute:
+   - **Instalação nova:** `supabase/schema.sql` e em seguida `supabase/orders_schema.sql`.
+   - **Atualização de projeto já existente:** execute `supabase/migrar_astlabrasa.sql` (substitui o cardápio antigo pelos 150 itens do AST'LABRASA DO GRILL) e `supabase/orders_schema.sql` (caso ainda não tenha criado as tabelas de mesas/pedidos).
 3. Em **Authentication → Users**, clique em **Add User** e crie a conta de e-mail e senha da gerência para aceder a `/login`.
 4. Em **Project Settings → API**, copie o **Project URL** e a chave **anon / public**.
 5. Crie o ficheiro `.env` na raiz do projeto com base no `.env.example`:

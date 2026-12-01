@@ -36,6 +36,16 @@ export default defineConfig(({ command }) => {
     define: {
       __LAN_IP__: JSON.stringify(lanIp),
     },
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks: {
+            'vendor-react': ['react', 'react-dom', 'react-router-dom'],
+            'vendor-supabase': ['@supabase/supabase-js'],
+          },
+        },
+      },
+    },
     server: {
       host: '0.0.0.0',
       port: 5173,

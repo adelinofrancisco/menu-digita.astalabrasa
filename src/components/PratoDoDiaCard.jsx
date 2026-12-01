@@ -1,8 +1,14 @@
-import { Flame, Sparkles, Utensils } from 'lucide-react';
+import { Flame, Minus, Plus, Sparkles, Utensils } from 'lucide-react';
 import { formatKwanza } from '../lib/formatters';
 import GreenLeaf from './GreenLeaf';
 
-export default function PratoDoDiaCard({ item }) {
+export default function PratoDoDiaCard({
+  item,
+  canOrder = false,
+  cartQty = 0,
+  onAdd,
+  onDecrease,
+}) {
   // Oculta graciosamente caso nenhum prato esteja marcado ou disponível
   if (!item || !item.disponivel) return null;
 
@@ -27,7 +33,7 @@ export default function PratoDoDiaCard({ item }) {
                   <div className="flex h-full w-full flex-col items-center justify-center bg-stone-900 text-amber-300/70">
                     <Utensils className="h-8 w-8" />
                     <span className="mt-1 text-[9px] font-bold uppercase tracking-widest">
-                      Caseirinho
+                      AST&apos;LABRASA
                     </span>
                   </div>
                 )}
@@ -63,8 +69,8 @@ export default function PratoDoDiaCard({ item }) {
               </p>
             )}
 
-            {/* Preço em badge acolhedor com tom âmbar suave */}
-            <div className="mt-3.5 flex items-center justify-center sm:justify-start">
+            {/* Preço em badge acolhedor + botão rápido de pedido quando em mesa */}
+            <div className="mt-3.5 flex flex-wrap items-center justify-center gap-2.5 sm:justify-start">
               <div className="inline-flex items-baseline gap-2 rounded-xl border border-amber-600/35 bg-[#2a170d]/90 px-3.5 py-1.5 shadow-md">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-amber-200/75">
                   Preço
@@ -73,6 +79,40 @@ export default function PratoDoDiaCard({ item }) {
                   {formatKwanza(item.preco)}
                 </span>
               </div>
+
+              {canOrder &&
+                (cartQty > 0 ? (
+                  <div className="inline-flex items-center rounded-xl border border-amber-500/60 bg-amber-500/15 shadow-md">
+                    <button
+                      type="button"
+                      onClick={() => onDecrease?.(item)}
+                      aria-label={`Diminuir ${item.nome}`}
+                      className="p-2.5 text-amber-200 transition hover:bg-amber-500/25 hover:text-white"
+                    >
+                      <Minus className="h-4 w-4" />
+                    </button>
+                    <span className="min-w-[2rem] text-center text-sm font-black text-white">
+                      {cartQty}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => onAdd?.(item)}
+                      aria-label={`Aumentar ${item.nome}`}
+                      className="p-2.5 text-amber-200 transition hover:bg-amber-500/25 hover:text-white"
+                    >
+                      <Plus className="h-4 w-4" />
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => onAdd?.(item)}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500 px-4 py-2.5 text-xs font-extrabold text-stone-950 shadow-md transition hover:bg-amber-400 active:scale-95 sm:text-sm"
+                  >
+                    <Plus className="h-4 w-4" />
+                    <span>Pedir Prato do Dia</span>
+                  </button>
+                ))}
             </div>
           </div>
         </div>

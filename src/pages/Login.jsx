@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, KeyRound, Loader2, Lock, Mail, Sparkles } from 'lucide-react';
+import { ArrowLeft, KeyRound, Loader2, Mail, Sparkles } from 'lucide-react';
 import { authService, isSupabaseConfigured } from '../lib/supabaseClient';
 import { RESTAURANT_INFO } from '../lib/formatters';
 
 export default function Login() {
   const navigate = useNavigate();
   const [email, setEmail] = useState(
-    isSupabaseConfigured ? '' : 'gerencia@caseirinho.ao'
+    isSupabaseConfigured ? '' : 'gerencia@astlabrasa.ao'
   );
   const [password, setPassword] = useState(isSupabaseConfigured ? '' : 'demo1234');
   const [loading, setLoading] = useState(false);
@@ -51,14 +51,12 @@ export default function Login() {
 
         <div className="overflow-hidden rounded-3xl border border-stone-800 bg-[#191f1b]/95 p-7 shadow-2xl sm:p-8">
           <div className="text-center">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-amber-500/30 bg-amber-500/10 text-amber-400">
-              <Lock className="h-6 w-6" />
-            </div>
-
-            <h1 className="mt-4 font-script text-4xl font-bold text-stone-50">
-              {RESTAURANT_INFO.shortName}
-            </h1>
-            <p className="mt-1 text-sm font-semibold text-amber-400">
+            <img
+              src={RESTAURANT_INFO.logoDark}
+              alt={RESTAURANT_INFO.fullName}
+              className="mx-auto h-28 w-auto object-contain drop-shadow-[0_6px_18px_rgba(234,88,12,0.28)]"
+            />
+            <p className="mt-3 text-sm font-bold uppercase tracking-wider text-orange-400">
               Painel Administrativo
             </p>
             <p className="mt-1 text-xs text-stone-400">
@@ -97,7 +95,7 @@ export default function Login() {
                   autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="gerencia@caseirinho.ao"
+                  placeholder="gerencia@astlabrasa.ao"
                   className="w-full rounded-xl border border-stone-700 bg-stone-900/90 py-3 pl-10 pr-4 text-sm text-stone-100 placeholder-stone-500 outline-none transition focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20"
                 />
               </div>

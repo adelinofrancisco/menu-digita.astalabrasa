@@ -7,7 +7,7 @@ const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 /**
  * Indica se as variáveis de ambiente reais do Supabase estão configuradas.
  * Quando não estiverem (ex: primeiro arranque local), a app funciona em Modo Demonstração
- * com persistência em localStorage usando o cardápio completo do Restaurante Caseirinho.
+ * com persistência em localStorage usando o cardápio completo do AST'LABRASA DO GRILL.
  */
 export const isSupabaseConfigured = Boolean(
   supabaseUrl &&
@@ -21,8 +21,8 @@ export const supabase = isSupabaseConfigured
   : null;
 
 // --- Suporte transparente ao Modo Demonstração (localStorage) ---
-const DEMO_STORAGE_KEY = 'caseirinho_demo_menu_items_v1';
-const DEMO_SESSION_KEY = 'caseirinho_demo_session_v1';
+const DEMO_STORAGE_KEY = 'astlabrasa_demo_menu_items_v1';
+const DEMO_SESSION_KEY = 'astlabrasa_demo_session_v1';
 
 function readDemoItems() {
   try {
