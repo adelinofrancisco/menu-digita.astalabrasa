@@ -36,30 +36,15 @@ const CANCEL_REASONS = [
   'Pedido duplicado',
 ];
 
-const SECONDARY_FILTER_TABS = [
-  { key: 'active', label: 'Ativos (Fila)' },
-  { key: 'entregue', label: 'Entregues' },
-  { key: 'cancelado', label: 'Cancelados' },
-  { key: 'all', label: 'Todos' },
-];
-
-const CARD_FILTER_META = {
-  pendente: {
-    label: 'Pendentes',
-    chipClass: 'border-amber-500/50 bg-amber-500/15 text-amber-200 hover:bg-amber-500/25',
-  },
-  em_preparacao: {
-    label: 'Em Preparação',
-    chipClass: 'border-orange-500/50 bg-orange-500/15 text-orange-200 hover:bg-orange-500/25',
-  },
-  pronto: {
-    label: 'Prontos',
-    chipClass: 'border-emerald-500/50 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/25',
-  },
-  vendas_hoje: {
-    label: 'Vendas Hoje',
-    chipClass: 'border-amber-500/50 bg-amber-500/15 text-amber-200 hover:bg-amber-500/25',
-  },
+const FILTER_LABELS = {
+  active: 'Ativos (Fila)',
+  pendente: 'Pendentes',
+  em_preparacao: 'Em Preparação',
+  pronto: 'Prontos',
+  entregue: 'Entregues',
+  cancelado: 'Cancelados',
+  all: 'Todos',
+  vendas_hoje: 'Vendas Hoje',
 };
 
 export default function AdminOrdersPanel({
@@ -141,10 +126,6 @@ export default function AdminOrdersPanel({
 
     return { pendentes, emPreparo, prontos, faturacaoHoje, vendasHojeCount };
   }, [orders]);
-
-  const toggleCardFilter = (key) => {
-    setStatusFilter((prev) => (prev === key ? 'active' : key));
-  };
 
   const filterCounts = useMemo(() => {
     const counts = {
@@ -396,18 +377,37 @@ export default function AdminOrdersPanel({
         </div>
       </div>
 
-      {/* Cartões de Resumo Clicáveis (Navegação / Filtro Principal) */}
+      {/* Cartões Grandes de Navegação / Filtro de Pedidos */}
       <section
-        aria-label="Filtros rápidos de pedidos"
+        aria-label="Filtros de pedidos"
         className="grid grid-cols-2 gap-3 sm:grid-cols-4"
       >
         <button
           type="button"
+          aria-pressed={statusFilter === 'active'}
+          onClick={() => setStatusFilter('active')}
+          className={`group cursor-pointer rounded-2xl border p-4 text-left transition duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
+            statusFilter === 'active'
+              ? 'border-amber-400 bg-amber-500/15 shadow-lg shadow-amber-950/30 ring-1 ring-amber-400/60'
+              : 'border-stone-800 bg-[#191f1b] hover:-translate-y-0.5 hover:border-amber-500/50 hover:bg-[#1f2520]'
+          }`}
+        >
+          <span className="text-[11px] font-bold uppercase tracking-wider text-amber-300">
+            Ativos (Fila)
+          </span>
+          <p className="mt-1 text-2xl font-black text-white">{filterCounts.active}</p>
+          <span className="text-[11px] text-stone-400 group-hover:text-stone-300">
+            Fila em andamento
+          </span>
+        </button>
+
+        <button
+          type="button"
           aria-pressed={statusFilter === 'pendente'}
-          onClick={() => toggleCardFilter('pendente')}
-          className={`group relative cursor-pointer rounded-2xl border p-4 text-left transition duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
+          onClick={() => setStatusFilter('pendente')}
+          className={`group cursor-pointer rounded-2xl border p-4 text-left transition duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
             statusFilter === 'pendente'
-              ? 'border-amber-400 bg-amber-500/20 shadow-lg shadow-amber-950/40 ring-2 ring-amber-400/60'
+              ? 'border-amber-400 bg-amber-500/20 shadow-lg shadow-amber-950/40 ring-1 ring-amber-400/60'
               : metrics.pendentes > 0
                 ? 'border-amber-500/60 bg-amber-500/10 hover:-translate-y-0.5 hover:border-amber-400 hover:bg-amber-500/15'
                 : 'border-stone-800 bg-[#191f1b] hover:-translate-y-0.5 hover:border-amber-500/50 hover:bg-[#1f2520]'
@@ -417,13 +417,9 @@ export default function AdminOrdersPanel({
             <span className="text-[11px] font-bold uppercase tracking-wider text-amber-300">
               Pendentes
             </span>
-            {statusFilter === 'pendente' ? (
-              <span className="rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-black text-stone-950">
-                A filtrar
-              </span>
-            ) : metrics.pendentes > 0 ? (
+            {metrics.pendentes > 0 && (
               <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-amber-400" />
-            ) : null}
+            )}
           </div>
           <p className="mt-1 text-2xl font-black text-white">{metrics.pendentes}</p>
           <span className="text-[11px] text-stone-400 group-hover:text-stone-300">
@@ -434,25 +430,18 @@ export default function AdminOrdersPanel({
         <button
           type="button"
           aria-pressed={statusFilter === 'em_preparacao'}
-          onClick={() => toggleCardFilter('em_preparacao')}
-          className={`group relative cursor-pointer rounded-2xl border p-4 text-left transition duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 ${
+          onClick={() => setStatusFilter('em_preparacao')}
+          className={`group cursor-pointer rounded-2xl border p-4 text-left transition duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 ${
             statusFilter === 'em_preparacao'
-              ? 'border-orange-400 bg-orange-500/20 shadow-lg shadow-orange-950/40 ring-2 ring-orange-400/60'
+              ? 'border-orange-400 bg-orange-500/20 shadow-lg shadow-orange-950/40 ring-1 ring-orange-400/60'
               : metrics.emPreparo > 0
                 ? 'border-orange-500/50 bg-orange-500/10 hover:-translate-y-0.5 hover:border-orange-400 hover:bg-orange-500/15'
                 : 'border-stone-800 bg-[#191f1b] hover:-translate-y-0.5 hover:border-orange-500/50 hover:bg-[#1f2520]'
           }`}
         >
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-orange-300">
-              Em Preparação
-            </span>
-            {statusFilter === 'em_preparacao' && (
-              <span className="rounded-full bg-orange-400 px-2 py-0.5 text-[10px] font-black text-stone-950">
-                A filtrar
-              </span>
-            )}
-          </div>
+          <span className="text-[11px] font-bold uppercase tracking-wider text-orange-300">
+            Em Preparação
+          </span>
           <p className="mt-1 text-2xl font-black text-white">{metrics.emPreparo}</p>
           <span className="text-[11px] text-stone-400 group-hover:text-stone-300">
             Confirmados / cozinha
@@ -462,10 +451,10 @@ export default function AdminOrdersPanel({
         <button
           type="button"
           aria-pressed={statusFilter === 'pronto'}
-          onClick={() => toggleCardFilter('pronto')}
-          className={`group relative cursor-pointer rounded-2xl border p-4 text-left transition duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
+          onClick={() => setStatusFilter('pronto')}
+          className={`group cursor-pointer rounded-2xl border p-4 text-left transition duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
             statusFilter === 'pronto'
-              ? 'border-emerald-400 bg-emerald-500/20 shadow-lg shadow-emerald-950/40 ring-2 ring-emerald-400/60'
+              ? 'border-emerald-400 bg-emerald-500/20 shadow-lg shadow-emerald-950/40 ring-1 ring-emerald-400/60'
               : metrics.prontos > 0
                 ? 'border-emerald-500/50 bg-emerald-500/10 hover:-translate-y-0.5 hover:border-emerald-400 hover:bg-emerald-500/15'
                 : 'border-stone-800 bg-[#191f1b] hover:-translate-y-0.5 hover:border-emerald-500/50 hover:bg-[#1f2520]'
@@ -475,13 +464,9 @@ export default function AdminOrdersPanel({
             <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-300">
               Prontos
             </span>
-            {statusFilter === 'pronto' ? (
-              <span className="rounded-full bg-emerald-400 px-2 py-0.5 text-[10px] font-black text-stone-950">
-                A filtrar
-              </span>
-            ) : metrics.prontos > 0 ? (
+            {metrics.prontos > 0 && (
               <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-emerald-400" />
-            ) : null}
+            )}
           </div>
           <p className="mt-1 text-2xl font-black text-white">{metrics.prontos}</p>
           <span className="text-[11px] text-stone-400 group-hover:text-stone-300">
@@ -491,24 +476,74 @@ export default function AdminOrdersPanel({
 
         <button
           type="button"
+          aria-pressed={statusFilter === 'entregue'}
+          onClick={() => setStatusFilter('entregue')}
+          className={`group cursor-pointer rounded-2xl border p-4 text-left transition duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 ${
+            statusFilter === 'entregue'
+              ? 'border-sky-400 bg-sky-500/15 shadow-lg shadow-sky-950/30 ring-1 ring-sky-400/60'
+              : 'border-stone-800 bg-[#191f1b] hover:-translate-y-0.5 hover:border-sky-500/50 hover:bg-[#1f2520]'
+          }`}
+        >
+          <span className="text-[11px] font-bold uppercase tracking-wider text-sky-300">
+            Entregues
+          </span>
+          <p className="mt-1 text-2xl font-black text-white">{filterCounts.entregue}</p>
+          <span className="text-[11px] text-stone-400 group-hover:text-stone-300">
+            Servidos à mesa
+          </span>
+        </button>
+
+        <button
+          type="button"
+          aria-pressed={statusFilter === 'cancelado'}
+          onClick={() => setStatusFilter('cancelado')}
+          className={`group cursor-pointer rounded-2xl border p-4 text-left transition duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400 ${
+            statusFilter === 'cancelado'
+              ? 'border-red-400 bg-red-500/15 shadow-lg shadow-red-950/30 ring-1 ring-red-400/60'
+              : 'border-stone-800 bg-[#191f1b] hover:-translate-y-0.5 hover:border-red-500/50 hover:bg-[#1f2520]'
+          }`}
+        >
+          <span className="text-[11px] font-bold uppercase tracking-wider text-red-300">
+            Cancelados
+          </span>
+          <p className="mt-1 text-2xl font-black text-white">{filterCounts.cancelado}</p>
+          <span className="text-[11px] text-stone-400 group-hover:text-stone-300">
+            Pedidos anulados
+          </span>
+        </button>
+
+        <button
+          type="button"
+          aria-pressed={statusFilter === 'all'}
+          onClick={() => setStatusFilter('all')}
+          className={`group cursor-pointer rounded-2xl border p-4 text-left transition duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-stone-300 ${
+            statusFilter === 'all'
+              ? 'border-stone-300 bg-stone-500/20 shadow-lg ring-1 ring-stone-300/50'
+              : 'border-stone-800 bg-[#191f1b] hover:-translate-y-0.5 hover:border-stone-500/60 hover:bg-[#1f2520]'
+          }`}
+        >
+          <span className="text-[11px] font-bold uppercase tracking-wider text-stone-300">
+            Todos
+          </span>
+          <p className="mt-1 text-2xl font-black text-white">{filterCounts.all}</p>
+          <span className="text-[11px] text-stone-400 group-hover:text-stone-300">
+            Histórico completo
+          </span>
+        </button>
+
+        <button
+          type="button"
           aria-pressed={statusFilter === 'vendas_hoje'}
-          onClick={() => toggleCardFilter('vendas_hoje')}
-          className={`group relative cursor-pointer rounded-2xl border p-4 text-left transition duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
+          onClick={() => setStatusFilter('vendas_hoje')}
+          className={`group cursor-pointer rounded-2xl border p-4 text-left transition duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
             statusFilter === 'vendas_hoje'
-              ? 'border-amber-400 bg-amber-500/20 shadow-lg shadow-amber-950/40 ring-2 ring-amber-400/60'
+              ? 'border-amber-400 bg-amber-500/20 shadow-lg shadow-amber-950/40 ring-1 ring-amber-400/60'
               : 'border-stone-800 bg-[#191f1b] hover:-translate-y-0.5 hover:border-amber-500/50 hover:bg-[#1f2520]'
           }`}
         >
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-amber-400">
-              Vendas Hoje
-            </span>
-            {statusFilter === 'vendas_hoje' && (
-              <span className="rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-black text-stone-950">
-                A filtrar
-              </span>
-            )}
-          </div>
+          <span className="text-[11px] font-bold uppercase tracking-wider text-amber-400">
+            Vendas Hoje
+          </span>
           <p className="mt-1 truncate text-xl font-black text-amber-300 sm:text-2xl">
             {formatKwanza(metrics.faturacaoHoje)}
           </p>
@@ -741,52 +776,8 @@ export default function AdminOrdersPanel({
         </section>
       )}
 
-      {/* Filtros Secundários e Pesquisa de Pedidos */}
-      <section className="space-y-3 rounded-2xl border border-stone-800 bg-[#191f1b] p-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5">
-            {SECONDARY_FILTER_TABS.map((tab) => {
-              const active = statusFilter === tab.key;
-              const count = filterCounts[tab.key] || 0;
-              return (
-                <button
-                  key={tab.key}
-                  type="button"
-                  onClick={() => setStatusFilter(tab.key)}
-                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition ${
-                    active
-                      ? 'bg-amber-500 text-stone-950'
-                      : 'border border-stone-800 bg-stone-900/70 text-stone-300 hover:border-amber-500/40 hover:text-amber-200'
-                  }`}
-                >
-                  <span>{tab.label}</span>
-                  <span
-                    className={`rounded-full px-1.5 py-0.5 text-[10px] font-black ${
-                      active
-                        ? 'bg-stone-950/20 text-stone-950'
-                        : 'bg-stone-800 text-stone-300'
-                    }`}
-                  >
-                    {count}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
-          {CARD_FILTER_META[statusFilter] && (
-            <button
-              type="button"
-              onClick={() => setStatusFilter('active')}
-              className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition ${CARD_FILTER_META[statusFilter].chipClass}`}
-              title="Limpar filtro e voltar à fila ativa"
-            >
-              <span>Cartão ativo: {CARD_FILTER_META[statusFilter].label}</span>
-              <X className="h-3.5 w-3.5" />
-            </button>
-          )}
-        </div>
-
+      {/* Pesquisa e Filtro por Mesa */}
+      <section className="rounded-2xl border border-stone-800 bg-[#191f1b] p-4">
         <div className="flex flex-col gap-2.5 sm:flex-row">
           <div className="relative flex-1">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
@@ -834,10 +825,9 @@ export default function AdminOrdersPanel({
         <div className="rounded-2xl border border-stone-800 bg-[#191f1b] p-12 text-center">
           <Sparkles className="mx-auto h-9 w-9 text-amber-400/50" />
           <p className="mt-3 text-base font-bold text-stone-200">
-            Nenhum pedido nesta vista
-            {CARD_FILTER_META[statusFilter]
-              ? ` (${CARD_FILTER_META[statusFilter].label})`
-              : ''}
+            {FILTER_LABELS[statusFilter]
+              ? `Nenhum pedido em ${FILTER_LABELS[statusFilter]}`
+              : 'Nenhum pedido nesta vista'}
           </p>
           <p className="mt-1 text-xs text-stone-400">
             Assim que um cliente ler o QR Code de uma mesa e fizer um pedido, ele aparecerá aqui instantaneamente.
