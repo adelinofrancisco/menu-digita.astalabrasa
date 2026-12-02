@@ -1,7 +1,17 @@
-import { useEffect, useState } from 'react';
-import { Flame, Image as ImageIcon, Loader2, Save, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import {
+  Flame,
+  Image as ImageIcon,
+  Link2,
+  Loader2,
+  Save,
+  Trash2,
+  Upload,
+  X,
+} from 'lucide-react';
 import { MENU_CATEGORIES } from '../lib/formatters';
 import { LOCAL_PHOTO_PRESETS } from '../data/seedMenu';
+import { uploadMenuImage } from '../lib/imageUpload';
 
 const INITIAL_FORM = {
   nome: '',
@@ -20,10 +30,15 @@ export default function AdminItemModal({
   editingItem = null,
   existingCategories = [],
 }) {
+  const fileInputRef = useRef(null);
   const [form, setForm] = useState(INITIAL_FORM);
   const [customCategory, setCustomCategory] = useState('');
   const [useCustomCategory, setUseCustomCategory] = useState(false);
   const [showGallery, setShowGallery] = useState(false);
+  const [showUrlField, setShowUrlField] = useState(false);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [uploadHint, setUploadHint] = useState('');
+  const [isDraggingFile, setIsDraggingFile] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
@@ -35,6 +50,10 @@ export default function AdminItemModal({
     if (!isOpen) return;
     setError('');
     setShowGallery(false);
+    setShowUrlField(false);
+    setUploadHint('');
+    setUploadingPhoto(false);
+    setIsDraggingFile(false);
 
     if (editingItem) {
       const knownCat = allCategories.includes(editingItem.categoria);
@@ -59,13 +78,47 @@ export default function AdminItemModal({
   useEffect(() => {
     if (!isOpen) return;
     const onKeyDown = (e) => {
-      if (e.key === 'Escape' && !saving) onClose?.();
+      if (e.key === 'Escape' && !saving && !uploadingPhoto) onClose?.();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isOpen, saving, onClose]);
+  }, [isOpen, saving, uploadingPhoto, onClose]);
 
   if (!isOpen) return null;
+
+  const processSelectedFile = async (file) => {
+    if (!file) return;
+    setError('');
+    setUploadHint('');
+    setUploadingPhoto(true);
+    try {
+      const { url, storage } = await uploadMenuImage(file);
+      setForm((prev) => ({ ...prev, imagem_url: url }));
+      setShowGallery(false);
+      setUploadHint(
+        storage === 'supabase'
+          ? 'Foto enviada para o Supabase Storage!'
+          : 'Foto carregada e otimizada com sucesso!'
+      );
+    } catch (err) {
+      setError(err?.message || 'Não foi possível carregar a imagem.');
+    } finally {
+      setUploadingPhoto(false);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  };
+
+  const handleFileInputChange = (e) => {
+    const file = e.target.files?.[0];
+    if (file) processSelectedFile(file);
+  };
+
+  const handleDrop = (e) => {
+    e.preventDefault();
+    setIsDraggingFile(false);
+    const file = e.dataTransfer?.files?.[0];
+    if (file) processSelectedFile(file);
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -106,7 +159,7 @@ export default function AdminItemModal({
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
       onClick={(e) => {
-        if (e.target === e.currentTarget && !saving) onClose?.();
+        if (e.target === e.currentTarget && !saving && !uploadingPhoto) onClose?.();
       }}
       role="dialog"
       aria-modal="true"
@@ -123,11 +176,12 @@ export default function AdminItemModal({
               {editingItem ? 'Editar Item do Cardápio' : 'Adicionar Novo Item'}
             </h2>
             <p className="text-xs text-stone-400">
-              Preencha os detalhes abaixo. As alterações refletem-se em tempo real no menu.
+              Carregue a foto diretamente do computador ou telemóvel.
             </p>
           </div>
           <button
             type="button"
+            disabled={saving || uploadingPhoto}
             onClick={onClose}
             className="rounded-xl p-2 text-stone-400 transition hover:bg-stone-800 hover:text-stone-100"
             aria-label="Fechar janela"
@@ -154,7 +208,7 @@ export default function AdminItemModal({
                 required
                 value={form.nome}
                 onChange={(e) => setForm({ ...form, nome: e.target.value })}
-                placeholder="Ex: Bitoque, Sumo de Maracujá, Caldeirada..."
+                placeholder="Ex: Bitoque, Cuca, T-Bone Grelhado..."
                 className="w-full rounded-xl border border-stone-700 bg-stone-900/90 px-4 py-2.5 text-sm text-stone-100 placeholder-stone-500 outline-none transition focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20"
               />
             </div>
@@ -219,55 +273,167 @@ export default function AdminItemModal({
               Descrição (Opcional)
             </label>
             <textarea
-              rows={3}
+              rows={2}
               value={form.descricao}
               onChange={(e) => setForm({ ...form, descricao: e.target.value })}
-              placeholder="Breve descrição dos ingredientes ou acompanhamentos..."
+              placeholder="Breve descrição dos ingredientes, volume ou acompanhamentos..."
               className="w-full rounded-xl border border-stone-700 bg-stone-900/90 px-4 py-2.5 text-sm text-stone-100 placeholder-stone-500 outline-none transition focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20"
             />
           </div>
 
-          {/* Imagem URL + Galeria rápida de fotos locais */}
+          {/* Upload direto de foto da máquina + Galeria local + URL opcional */}
           <div>
-            <div className="mb-1.5 flex items-center justify-between">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
               <label className="text-xs font-semibold uppercase tracking-wider text-stone-300">
-                URL da Imagem (Opcional)
+                Foto do Produto
               </label>
-              <button
-                type="button"
-                onClick={() => setShowGallery((prev) => !prev)}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-amber-400 hover:text-amber-300"
-              >
-                <ImageIcon className="h-3.5 w-3.5" />
-                {showGallery ? 'Ocultar galeria local' : 'Escolher da galeria local'}
-              </button>
+
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setShowGallery((prev) => !prev)}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-amber-400 hover:text-amber-300"
+                >
+                  <ImageIcon className="h-3.5 w-3.5" />
+                  <span>{showGallery ? 'Ocultar galeria' : 'Galeria pronta'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowUrlField((prev) => !prev)}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-stone-400 hover:text-stone-200"
+                >
+                  <Link2 className="h-3.5 w-3.5" />
+                  <span>{showUrlField ? 'Ocultar link' : 'Usar link'}</span>
+                </button>
+              </div>
             </div>
 
-            <div className="flex items-center gap-3">
-              <input
-                type="text"
-                value={form.imagem_url}
-                onChange={(e) => setForm({ ...form, imagem_url: e.target.value })}
-                placeholder="/images/pratos/bitoque.jpg ou https://..."
-                className="flex-1 rounded-xl border border-stone-700 bg-stone-900/90 px-4 py-2.5 text-sm text-stone-100 placeholder-stone-500 outline-none transition focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20"
-              />
-              {form.imagem_url && (
-                <img
-                  src={form.imagem_url}
-                  alt="Pré-visualização"
-                  className="h-11 w-11 shrink-0 rounded-xl border border-amber-500/50 object-cover"
+            {/* Input oculto de ficheiro */}
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              onChange={handleFileInputChange}
+              className="hidden"
+            />
+
+            {/* Zona interativa de Upload (clique ou arrastar e soltar) */}
+            <div
+              onDragOver={(e) => {
+                e.preventDefault();
+                setIsDraggingFile(true);
+              }}
+              onDragLeave={() => setIsDraggingFile(false)}
+              onDrop={handleDrop}
+              className={`rounded-2xl border-2 border-dashed p-4 transition ${
+                isDraggingFile
+                  ? 'border-amber-400 bg-amber-500/10'
+                  : 'border-stone-700 bg-stone-900/60 hover:border-amber-500/50'
+              }`}
+            >
+              <div className="flex flex-col items-center gap-4 sm:flex-row">
+                {/* Pré-visualização circular (como aparece no menu) */}
+                <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-full border-2 border-amber-500/50 bg-stone-950 shadow-lg">
+                  {uploadingPhoto ? (
+                    <div className="flex h-full w-full items-center justify-center bg-stone-950/90">
+                      <Loader2 className="h-6 w-6 animate-spin text-amber-400" />
+                    </div>
+                  ) : form.imagem_url ? (
+                    <img
+                      src={form.imagem_url}
+                      alt={form.nome || 'Pré-visualização'}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-full w-full flex-col items-center justify-center text-stone-500">
+                      <Upload className="h-6 w-6" />
+                      <span className="mt-1 text-[10px] font-semibold">Sem foto</span>
+                    </div>
+                  )}
+                </div>
+
+                {/* Botões de upload */}
+                <div className="flex-1 text-center sm:text-left">
+                  <p className="text-sm font-bold text-stone-100">
+                    {form.imagem_url
+                      ? 'Alterar foto do produto'
+                      : 'Carregar foto do computador ou telemóvel'}
+                  </p>
+                  <p className="mt-0.5 text-xs text-stone-400">
+                    Arraste uma imagem para aqui ou clique no botão abaixo (JPG, PNG ou WebP).
+                  </p>
+
+                  <div className="mt-3 flex flex-wrap items-center justify-center gap-2 sm:justify-start">
+                    <button
+                      type="button"
+                      disabled={uploadingPhoto}
+                      onClick={() => fileInputRef.current?.click()}
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500 px-3.5 py-2 text-xs font-extrabold text-stone-950 shadow transition hover:bg-amber-400 disabled:opacity-60"
+                    >
+                      {uploadingPhoto ? (
+                        <>
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          <span>A carregar...</span>
+                        </>
+                      ) : (
+                        <>
+                          <Upload className="h-3.5 w-3.5" />
+                          <span>Escolher Ficheiro</span>
+                        </>
+                      )}
+                    </button>
+
+                    {form.imagem_url && (
+                      <button
+                        type="button"
+                        disabled={uploadingPhoto}
+                        onClick={() => {
+                          setForm((prev) => ({ ...prev, imagem_url: '' }));
+                          setUploadHint('');
+                        }}
+                        className="inline-flex items-center gap-1 rounded-xl border border-stone-700 bg-stone-950/70 px-3 py-2 text-xs font-semibold text-stone-300 transition hover:border-red-500/50 hover:text-red-300"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                        <span>Remover</span>
+                      </button>
+                    )}
+                  </div>
+
+                  {uploadHint && (
+                    <p className="mt-2 text-xs font-semibold text-emerald-400">
+                      {uploadHint}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Campo opcional de URL manual */}
+            {showUrlField && (
+              <div className="mt-2.5">
+                <input
+                  type="text"
+                  value={form.imagem_url?.startsWith('data:') ? '' : form.imagem_url}
+                  onChange={(e) => {
+                    setForm({ ...form, imagem_url: e.target.value });
+                    setUploadHint('');
+                  }}
+                  placeholder="https://... ou /images/pratos/..."
+                  className="w-full rounded-xl border border-stone-700 bg-stone-900/90 px-3.5 py-2 text-xs text-stone-100 placeholder-stone-500 outline-none focus:border-amber-500"
                 />
-              )}
-            </div>
+              </div>
+            )}
 
+            {/* Galeria pronta de fotos locais */}
             {showGallery && (
-              <div className="mt-3 grid max-h-44 grid-cols-3 gap-2 overflow-y-auto rounded-2xl border border-stone-800 bg-stone-950/70 p-2.5 sm:grid-cols-4">
+              <div className="mt-3 grid max-h-52 grid-cols-3 gap-2 overflow-y-auto rounded-2xl border border-stone-800 bg-stone-950/70 p-2.5 sm:grid-cols-4">
                 {LOCAL_PHOTO_PRESETS.map((preset) => (
                   <button
                     key={preset.url}
                     type="button"
                     onClick={() => {
                       setForm({ ...form, imagem_url: preset.url });
+                      setUploadHint('');
                       setShowGallery(false);
                     }}
                     className={`group overflow-hidden rounded-xl border text-left transition ${
@@ -279,7 +445,12 @@ export default function AdminItemModal({
                     <img
                       src={preset.url}
                       alt={preset.label}
-                      className="h-14 w-full object-cover"
+                      loading="lazy"
+                      className={`h-16 w-full ${
+                        preset.url.includes('/bebidas/')
+                          ? 'bg-[#fbf8f3] object-contain p-0.5'
+                          : 'object-cover'
+                      }`}
                     />
                     <span className="block truncate px-1.5 py-1 text-[10px] font-medium text-stone-300">
                       {preset.label}
@@ -338,6 +509,7 @@ export default function AdminItemModal({
           <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-end">
             <button
               type="button"
+              disabled={saving || uploadingPhoto}
               onClick={onClose}
               className="rounded-xl border border-stone-700 px-5 py-2.5 text-sm font-semibold text-stone-300 transition hover:bg-stone-800"
             >
@@ -345,7 +517,7 @@ export default function AdminItemModal({
             </button>
             <button
               type="submit"
-              disabled={saving}
+              disabled={saving || uploadingPhoto}
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-500 px-6 py-2.5 text-sm font-bold text-stone-950 transition hover:bg-amber-400 disabled:opacity-60"
             >
               {saving ? (
